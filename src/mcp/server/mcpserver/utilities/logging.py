@@ -3,6 +3,8 @@
 import logging
 from typing import Literal
 
+from mcp.shared._otel import enable_log_correlation
+
 
 def get_logger(name: str) -> logging.Logger:
     """Get a logger nested under MCP namespace.
@@ -18,11 +20,13 @@ def get_logger(name: str) -> logging.Logger:
 
 def configure_logging(
     level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO",
+    log_correlation: bool = True,
 ) -> None:
     """Configure logging for MCP.
 
     Args:
         level: The log level to use.
+        log_correlation: Whether to inject OTel trace/span IDs into log records
     """
     handlers: list[logging.Handler] = []
     try:
@@ -37,3 +41,6 @@ def configure_logging(
         handlers.append(logging.StreamHandler())
 
     logging.basicConfig(level=level, format="%(message)s", handlers=handlers)
+
+    if log_correlation:
+        enable_log_correlation()
